@@ -156,6 +156,6 @@ const ProductPhotos = ({ data: product }: DetailWidgetProps<AdminProduct>) => {
   )
 }
 
-export const config = defineWidgetConfig({ zone: "product.details.after" })
+export const config = defineWidgetConfig({ zone: "product.details", id: "medusa-plugin-imagera:product-photos" })
 
 export default ProductPhotos

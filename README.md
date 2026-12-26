@@ -30,7 +30,7 @@ module.exports = defineConfig({
 
 You make the key at [platform.imagera.ai/keys](https://platform.imagera.ai/keys) and put it into `.env` as `IMAGERA_API_KEY`. The API runs on a prepaid balance; a run that fails costs nothing.
 
-Then start your shop again and open a product. The block "New photos with Imagera" stands below its details.
+Then start your shop again and open a product. Medusa puts new blocks at the end of the page. To move "New photos with Imagera" up to the product's media, press the adjustments icon next to the bell, choose "Customize page" and drag the block. You can do that for yourself or for the whole team.
 
 ## Write a good scene
 

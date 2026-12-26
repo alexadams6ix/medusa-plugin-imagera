@@ -118,7 +118,7 @@ for (const [name, test] of Object.entries(tests)) await check(name, test);
 
 mkdirSync('look', { recursive: true });
 const browser = await chromium.launch();
-const page = await browser.newPage({ viewport: { width: 1440, height: 1500 }, deviceScaleFactor: 2 });
+const page = await browser.newPage({ viewport: { width: 1440, height: 1500 }, deviceScaleFactor: 2, ignoreHTTPSErrors: true });
 const errors = [];
 page.on('pageerror', (error) => errors.push(error.message));
 await check('the shop owner makes a photo and adds it', async () => {
@@ -142,7 +142,10 @@ await check('the shop owner makes a photo and adds it', async () => {
   await button.click();
   await page.getByText('Making the photo').waitFor();
   await page.getByRole('button', { name: 'Add to product' }).waitFor({ timeout: 20_000 });
-  await page.waitForTimeout(500);
+  const made = page.getByAltText(/^New photo: /);
+  await made.scrollIntoViewIfNeeded();
+  assert.ok(await made.evaluate((image) => image.decode().then(() => image.naturalWidth > 0)), 'the finished photo is shown');
+  await part.screenshot({ path: 'look/done.png' });
   await page.screenshot({ path: 'look/finished.png' });
   await page.getByRole('button', { name: 'Add to product' }).click();
   await page.waitForTimeout(4000);
