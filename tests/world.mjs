@@ -1,4 +1,5 @@
 // Stands in for the API in the tests, under its own name (see .github/workflows/test.yml): same paths, same answers, no cost.
+// A run is dearer when backup servers may take over. A test key cannot send files.
 // media.test takes the photos that are sent and holds the finished ones.
 // A sign in the scene decides what happens: [fail] fails, [busy] has no free place at first, [lost] starts the run but its
 // first answer never arrives.
@@ -7,6 +8,7 @@ import { createServer as createPlainServer } from 'node:http';
 import { createServer } from 'node:https';
 
 const KEY = process.env.IMAGERA_API_KEY;
+const TEST_KEY = 'ima_sk_test_0000';
 const MODELS = JSON.parse(readFileSync(new URL('./models.json', import.meta.url)));
 const PNG = readFileSync(new URL('./new-photo.png', import.meta.url));
 
@@ -34,8 +36,10 @@ function api(request, response, path, body) {
   };
   const problem = (status, code, detail, more = {}, headers = {}) => send(status, { title: code, status, detail, code, ...more }, headers);
 
-  if (request.headers.authorization !== `Bearer ${KEY}`) return problem(401, 'unauthorized', 'The API key is missing or wrong.');
+  const key = request.headers.authorization?.replace('Bearer ', '');
+  if (![KEY, TEST_KEY].includes(key)) return problem(401, 'unauthorized', 'The API key is missing or wrong.');
   if (path === '/v1/files') {
+    if (key === TEST_KEY) return problem(403, 'forbidden', 'A test key cannot upload files.');
     const id = Object.keys(uploads).length + 1;
     uploads[id] = null;
     return send(201, { url: `https://media.test/upload/${id}`, upload_url: `https://media.test/upload/${id}?signature=abc`, method: 'PUT', headers: { 'content-type': body.content_type } });
@@ -44,17 +48,21 @@ function api(request, response, path, body) {
   if (request.method === 'GET' && model) return send(200, model);
 
   if (model) {
-    const errors = check(model.input_schema, body);
+    const { backup_servers: backups = true, ...input } = body;
+    const errors = check(model.input_schema, input);
     if (errors.length) return problem(422, 'invalid_request', 'The input does not fit the model.', { errors });
+    const size = 'size' in model.input_schema.properties ? 'size' : 'resolution';
+    const usd = model.price_table.find((row) => row[size] === (input[size] ?? model.input_schema.properties[size].default)).usd * (backups ? 2 : 1);
+    if (path.startsWith('/v1/estimate/')) return send(200, { model: model.id, usd, currency: 'usd' });
     const text = String(body.prompt ?? body.text);
     if (text.includes('[busy]') && calls.filter((call) => call.body?.prompt === body.prompt).length === 1) {
       return problem(429, 'concurrency_limit_reached', 'Too many runs at once.', {}, { 'retry-after': '1' });
     }
-    const key = request.headers['idempotency-key'];
-    const known = runs.find((run) => run.key === key);
+    const once = request.headers['idempotency-key'];
+    const known = runs.find((run) => run.once === once);
     const wish = JSON.stringify(body);
     if (known) return known.wish === wish ? send(202, { request_id: known.id }, { 'idempotency-replayed': 'true' }) : problem(422, 'invalid_request', 'Same number, different request.');
-    runs.push({ id: `req_${Date.now()}`, key, text, model, wish, looks: 0 });
+    runs.push({ id: `req_${Date.now()}`, once, text, model, wish, usd, looks: 0 });
     if (text.includes('[lost]')) return request.socket.destroy();
     return send(202, { request_id: runs.at(-1).id });
   }
@@ -68,8 +76,8 @@ function api(request, response, path, body) {
   }
   run.looks += 1;
   if (run.looks < 2) return send(200, { status: 'IN_PROGRESS' });
-  if (run.text.includes('[fail]')) return send(200, { status: 'FAILED', error: { message: 'The model could not finish.' } });
-  return send(200, { status: 'COMPLETED', cost: { usd: 0.056 } });
+  if (run.text.includes('[fail]')) return send(200, { status: 'FAILED', error: { message: 'The model could not finish.' }, cost: { usd: 0, status: 'released' } });
+  return send(200, { status: 'COMPLETED', cost: { usd: run.usd, status: 'settled' } });
 }
 
 const server = createServer({ key: readFileSync('cert/key.pem'), cert: readFileSync('cert/cert.pem') }, async (request, response) => {

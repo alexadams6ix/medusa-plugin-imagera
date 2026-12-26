@@ -7,6 +7,7 @@ New photos for the products of your shop. On the page of a product in the Medusa
 - The price stands on the button before you press it, and the charge stands below the finished photo.
 - Your original photos stay as they are. You decide which new photo goes into the shop.
 - The file is copied into your own storage, whichever file provider you use.
+- You can try it for free with a test key: every photo is then the same sample, and nothing is charged.
 
 ## Install
 
@@ -28,7 +29,7 @@ module.exports = defineConfig({
 })
 ```
 
-You make the key at [platform.imagera.ai/keys](https://platform.imagera.ai/keys) and put it into `.env` as `IMAGERA_API_KEY`. The API runs on a prepaid balance; a run that fails costs nothing.
+You make the key at [platform.imagera.ai/keys](https://platform.imagera.ai/keys) and put it into `.env` as `IMAGERA_API_KEY`. Take the type "Test" to try the plugin and a live key for real photos. The API runs on a prepaid balance; a run that fails costs nothing.
 
 Then start your shop again and open a product. Medusa puts new blocks at the end of the page. To move "New photos with Imagera" up to the product's media, press the adjustments icon next to the bell, choose "Customize page" and drag the block. You can do that for yourself or for the whole team.
 
@@ -47,7 +48,8 @@ You do not need to describe the product. The plugin sends its photo along and as
 | Option | Meaning |
 |---|---|
 | `apiKey` | Your key. Needed. |
-| `model` | The model that changes the photo. Without it the plugin uses `seedream-5-5-edit`. Any [model that takes pictures](https://platform.imagera.ai/models) in `image_urls` works. |
+| `model` | The model that changes the photo. Without it the plugin uses `seedream-5-5-edit`. Other [models](https://platform.imagera.ai/models) that take a prompt and `image_urls` work too, for example `nano-banana-3-edit` or `gpt-image-2-edit`. |
+| `backupServers` | With `true`, a second server finishes the photo when the first one fails, and that can cost more than the price on the button. Without it such a run fails and costs nothing. |
 
 ## What happens with the data
 

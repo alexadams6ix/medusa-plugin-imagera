@@ -25,7 +25,7 @@ jobs:
         ports: ['5432:5432']
         options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
     env:
-      IMAGERA_API_KEY: ima_sk_test_0000000000000000
+      IMAGERA_API_KEY: only-for-this-test
       DATABASE_URL: postgres://postgres:postgres@localhost:5432/shop
       MEDUSA_FF_ANALYTICS: 'false'
     steps:
@@ -35,6 +35,7 @@ jobs:
           node-version: 24
       - run: npm install --no-audit --no-fund
       - run: npm run build
+      - run: npx tsc --noEmit -p src/admin
       - run: npm pack
       - name: Start the stand-in for the API under its own name
         run: |
@@ -58,6 +59,8 @@ jobs:
           npm install --no-audit --no-fund --no-save playwright
           npx playwright install --with-deps --only-shell chromium
       - run: node tests/in-medusa.mjs
+        env:
+          NODE_EXTRA_CA_CERTS: cert/cert.pem
       - if: always()
         run: tail -60 shop.log; cat world.log
       - if: always()
