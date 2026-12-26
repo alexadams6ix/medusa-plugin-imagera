@@ -41,7 +41,7 @@ const ProductPhotos = ({ data: product }: DetailWidgetProps<AdminProduct>) => {
   const [run, setRun] = useState<Run & { id: string }>()
   const [adding, setAdding] = useState(false)
   // When the answer to a press gets lost and the button is pressed again, the same number makes sure that it is paid once.
-  const once = useRef<{ wish: string; id: string }>()
+  const once = useRef<{ wish: string; id: string } | undefined>(undefined)
   const running = run?.status === "running"
 
   useEffect(() => {

@@ -10,6 +10,12 @@ jobs:
   shop:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { medusa: 2.25.5, react: 19.3.1, vite: 8.3.8 }
+          - { medusa: 2.18.0, react: 18.3.1, vite: 5.4.14 }
     services:
       postgres:
         image: postgres:17
@@ -40,8 +46,10 @@ jobs:
       - name: Start a shop with the plugin
         working-directory: tests/shop
         run: |
+          for name in admin-sdk cli framework medusa; do npm pkg set "dependencies.@medusajs/$name=${{ matrix.medusa }}"; done
+          npm pkg set devDependencies.react=^${{ matrix.react }} devDependencies.react-dom=^${{ matrix.react }} devDependencies.vite=^${{ matrix.vite }}
+          npm pkg set "dependencies.medusa-plugin-imagera=file:$(ls "$GITHUB_WORKSPACE"/medusa-plugin-imagera-*.tgz)"
           npm install --no-audit --no-fund
-          npm install --no-audit --no-fund ../../medusa-plugin-imagera-*.tgz
           npx medusa db:migrate
           npx medusa user -e admin@example.com -p only-for-this-test
           NODE_EXTRA_CA_CERTS="$GITHUB_WORKSPACE/cert/cert.pem" nohup npx medusa develop > "$GITHUB_WORKSPACE/shop.log" 2>&1 &
@@ -55,7 +63,7 @@ jobs:
       - if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: look
+          name: look-${{ matrix.medusa }}
           path: look
           if-no-files-found: ignore
 
