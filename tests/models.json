@@ -1,0 +1,136 @@
+[
+ {
+  "id": "seedream-5-5-edit",
+  "name": "Seedream 5.5 Edit",
+  "description": "Edits that keep the rest of the picture, round after round",
+  "category": "image-edit",
+  "output_type": "image",
+  "capabilities": [
+   "image-to-image"
+  ],
+  "pricing": {
+   "unit": "credits",
+   "mode": "dynamic",
+   "min_credits": 15,
+   "max_credits": 30,
+   "dimensions": [
+    "size"
+   ],
+   "usd": {
+    "max": 0.1564,
+    "min": 0.0448,
+    "note": "Files you send can add to this price: pictures after the first. The quote endpoint returns the exact price.",
+    "unit": "usd"
+   }
+  },
+  "input_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "aspect_ratio": {
+     "default": "auto",
+     "description": "Frame shape.",
+     "enum": [
+      "1:1",
+      "4:3",
+      "3:4",
+      "16:9",
+      "9:16",
+      "2:3",
+      "3:2",
+      "21:9",
+      "auto"
+     ],
+     "type": "string"
+    },
+    "background": {
+     "default": "auto",
+     "description": "What lies behind the subject. auto: the model decides; transparent: see-through, which jpeg cannot hold; opaque: a solid background.",
+     "enum": [
+      "auto",
+      "transparent",
+      "opaque"
+     ],
+     "type": "string"
+    },
+    "image_urls": {
+     "description": "The images to work from. Each file: max 10 MB.",
+     "items": {
+      "format": "uri",
+      "type": "string"
+     },
+     "maxItems": 10,
+     "minItems": 1,
+     "type": "array",
+     "x-limits": {
+      "maxFileSizeMB": 10
+     },
+     "x-places": [
+      {
+       "max": 10,
+       "required": true,
+       "use": "image"
+      }
+     ]
+    },
+    "nsfw_checker": {
+     "default": true,
+     "description": "Keep the content filter on. This model cannot run with it off: false is refused and nothing is charged.",
+     "type": "boolean"
+    },
+    "output_format": {
+     "default": "png",
+     "description": "File type of the download.",
+     "enum": [
+      "png",
+      "jpeg"
+     ],
+     "type": "string"
+    },
+    "prompt": {
+     "description": "Text instruction for the generation.",
+     "maxLength": 5000,
+     "minLength": 5,
+     "type": "string"
+    },
+    "size": {
+     "default": "1K",
+     "description": "Output size. Higher costs more.",
+     "enum": [
+      "1K",
+      "1.5K",
+      "2K",
+      "3K"
+     ],
+     "type": "string"
+    }
+   },
+   "required": [
+    "prompt",
+    "image_urls"
+   ],
+   "type": "object"
+  },
+  "price_table": [
+   {
+    "credits": 15,
+    "size": "1K",
+    "usd": 0.0448
+   },
+   {
+    "credits": 20,
+    "size": "1.5K",
+    "usd": 0.0448
+   },
+   {
+    "credits": 25,
+    "size": "2K",
+    "usd": 0.0688
+   },
+   {
+    "credits": 30,
+    "size": "3K",
+    "usd": 0.1564
+   }
+  ]
+ }
+]

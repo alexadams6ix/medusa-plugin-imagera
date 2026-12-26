@@ -1,0 +1,78 @@
+name: Test
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  shop:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: shop
+        ports: ['5432:5432']
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      IMAGERA_API_KEY: ima_sk_test_0000000000000000
+      DATABASE_URL: postgres://postgres:postgres@localhost:5432/shop
+      MEDUSA_FF_ANALYTICS: 'false'
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: npm install --no-audit --no-fund
+      - run: npm run build
+      - run: npm pack
+      - name: Start the stand-in for the API under its own name
+        run: |
+          mkdir cert
+          openssl req -x509 -newkey rsa:2048 -nodes -days 2 -keyout cert/key.pem -out cert/cert.pem -subj /CN=test \
+            -addext 'subjectAltName=DNS:api.imagera.ai,DNS:media.test' 2> /dev/null
+          echo '127.0.0.1 api.imagera.ai media.test' | sudo tee -a /etc/hosts > /dev/null
+          sudo --preserve-env=IMAGERA_API_KEY "$(which node)" tests/world.mjs > world.log 2>&1 &
+      - name: Start a shop with the plugin
+        working-directory: tests/shop
+        run: |
+          npm install --no-audit --no-fund
+          npm install --no-audit --no-fund ../../medusa-plugin-imagera-*.tgz
+          npx medusa db:migrate
+          npx medusa user -e admin@example.com -p only-for-this-test
+          NODE_EXTRA_CA_CERTS="$GITHUB_WORKSPACE/cert/cert.pem" nohup npx medusa develop > "$GITHUB_WORKSPACE/shop.log" 2>&1 &
+          for second in $(seq 120); do curl -sf http://localhost:9000/health > /dev/null && break; sleep 1; done
+      - run: |
+          npm install --no-audit --no-fund --no-save playwright
+          npx playwright install --with-deps --only-shell chromium
+      - run: node tests/in-medusa.mjs
+      - if: always()
+        run: tail -60 shop.log; cat world.log
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: look
+          path: look
+          if-no-files-found: ignore
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/')
+    needs: shop
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: npm install --no-audit --no-fund
+      - run: npm run build
+      - run: npm pack
+      - run: gh release create "$GITHUB_REF_NAME" *.tgz --title "$GITHUB_REF_NAME" --notes "$(awk -v v="## $GITHUB_REF_NAME" 'index($0, v) == 1 {found = 1; next} /^## / {found = 0} found' CHANGELOG.md)"
+        env:
+          GH_TOKEN: ${{ github.token }}

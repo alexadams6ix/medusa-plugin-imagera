@@ -1,0 +1,8 @@
+node_modules
+.medusa
+cert
+look
+*.log
+*.tgz
+package-lock.json
+tests/shop/static

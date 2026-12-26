@@ -1,0 +1,72 @@
+{
+  "name": "medusa-plugin-imagera",
+  "version": "1.0.0",
+  "description": "New photos for the products of your shop: pick a product photo, describe a scene, add the result to the product.",
+  "keywords": [
+    "medusa",
+    "medusa-plugin",
+    "medusa-v2",
+    "medusa-plugin-integration",
+    "medusa-plugin-other",
+    "product-photography",
+    "product-images",
+    "ai",
+    "image-generation",
+    "imagera"
+  ],
+  "homepage": "https://platform.imagera.ai/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/alexadams6ix/medusa-plugin-imagera.git"
+  },
+  "bugs": "https://github.com/alexadams6ix/medusa-plugin-imagera/issues",
+  "author": "imagera.ai Team (https://imagera.ai/)",
+  "license": "MIT",
+  "files": [
+    ".medusa/server"
+  ],
+  "exports": {
+    "./package.json": "./package.json",
+    "./.medusa/server/src/modules/*": "./.medusa/server/src/modules/*/index.js",
+    "./modules/*": "./.medusa/server/src/modules/*/index.js",
+    "./*": "./.medusa/server/src/*.js",
+    "./admin": {
+      "import": "./.medusa/server/src/admin/index.mjs",
+      "require": "./.medusa/server/src/admin/index.js",
+      "default": "./.medusa/server/src/admin/index.js"
+    }
+  },
+  "scripts": {
+    "build": "medusa plugin:build",
+    "dev": "medusa plugin:develop"
+  },
+  "devDependencies": {
+    "@medusajs/admin-sdk": "2.25.5",
+    "@medusajs/cli": "2.25.5",
+    "@medusajs/framework": "2.25.5",
+    "@medusajs/icons": "2.25.5",
+    "@medusajs/js-sdk": "2.25.5",
+    "@medusajs/medusa": "2.25.5",
+    "@medusajs/ui": "4.3.7",
+    "@swc/core": "^1.7.28",
+    "@types/node": "^22.0.0",
+    "@types/react": "^18.3.2",
+    "@types/react-dom": "^18.2.25",
+    "prop-types": "^15.8.1",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "typescript": "^5.6.2",
+    "vite": "^7.3.7"
+  },
+  "peerDependencies": {
+    "@medusajs/admin-sdk": "^2.8.0",
+    "@medusajs/cli": "^2.8.0",
+    "@medusajs/framework": "^2.8.0",
+    "@medusajs/js-sdk": "^2.8.0",
+    "@medusajs/medusa": "^2.8.0",
+    "@medusajs/ui": "^4.0.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
