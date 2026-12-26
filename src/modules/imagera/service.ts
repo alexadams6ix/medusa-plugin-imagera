@@ -83,8 +83,10 @@ export default class ImageraService {
 
   /** The same for the price and for the run, so the price on the button is the price of the run. */
   private request({ photo, scene, size, shape }: Wish, setting?: string) {
+    // "On a table." becomes "This product on a table. Match its ..."
+    const place = scene.charAt(0).toLowerCase() + scene.slice(1).replace(/[.\s]+$/, "")
     return {
-      prompt: `Show exactly the product from the picture: same shape, same colours, same labels and text on it. New scene: ${scene}`,
+      prompt: `This product ${place}. Match its shape, proportions, colors, materials and label text exactly. Show it once and add no other text.`,
       image_urls: [photo],
       ...(setting && size && { [setting]: size }),
       ...(shape && { aspect_ratio: shape }),

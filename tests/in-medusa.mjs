@@ -57,7 +57,7 @@ const tests = {
   async 'a new photo is made from the photo of the product and lands in its pictures'() {
     const { id } = await ask();
     const [{ body }] = await starts();
-    assert.match(body.prompt, /exactly the product.*On a wooden table$/);
+    assert.match(body.prompt, /^This product on a wooden table\. Match its shape, /);
     assert.equal(body.size, '2K');
     assert.equal(body.aspect_ratio, '1:1');
     assert.equal(body.backup_servers, false, 'nobody finishes the run at a higher price');

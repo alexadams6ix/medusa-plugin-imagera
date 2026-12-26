@@ -72,7 +72,7 @@ const Card = ({ made: { id, scene, status, urls, usd, reason }, isTest, adding, 
         <>
           <Text size="xsmall" className="text-ui-fg-subtle">{isTest ? "A sample, nothing charged" : usd ? `${dollars(usd)} charged` : "Nothing charged"}</Text>
           <div className="flex gap-x-2">
-            {status === "done" && <Button size="small" onClick={onAdd} isLoading={adding}>Add to product</Button>}
+            {status === "done" && <Button size="small" variant="secondary" onClick={onAdd} isLoading={adding}>Add to product</Button>}
             <Button size="small" variant="transparent" onClick={onDiscard} disabled={adding}>Discard</Button>
           </div>
         </>

@@ -51,6 +51,7 @@ jobs:
           npm pkg set devDependencies.react=^${{ matrix.react }} devDependencies.react-dom=^${{ matrix.react }} devDependencies.vite=^${{ matrix.vite }}
           npm pkg set "dependencies.medusa-plugin-imagera=file:$(ls "$GITHUB_WORKSPACE"/medusa-plugin-imagera-*.tgz)"
           npm install --no-audit --no-fund
+          node -e "const is = require('@medusajs/medusa/package.json').version; console.log('This shop runs Medusa', is, 'with React', require('react/package.json').version, 'and UI', JSON.parse(require('fs').readFileSync('node_modules/@medusajs/ui/package.json')).version); process.exit(is === '${{ matrix.medusa }}' ? 0 : 1)"
           npx medusa db:migrate
           npx medusa user -e admin@example.com -p only-for-this-test
           NODE_EXTRA_CA_CERTS="$GITHUB_WORKSPACE/cert/cert.pem" nohup npx medusa develop > "$GITHUB_WORKSPACE/shop.log" 2>&1 &

@@ -2,6 +2,10 @@
 
 New photos for the products of your shop. On the page of a product in the Medusa admin you pick one of its photos, describe a scene and get your product in that scene. One press adds the result to the product.
 
+![Left a plain photo of a green matcha tin, right the same tin on a stone plinth with palm shadows, every word on the label the same](https://raw.githubusercontent.com/alexadams6ix/medusa-plugin-imagera/main/pictures/before-after.jpg)
+
+Left the photo in the shop, right what the plugin's model and words made of it. The scene was: "standing on a travertine stone plinth with soft palm-leaf shadows across it, warm morning light, minimal luxury still life". The tin is a sample of ours, not a product you can buy.
+
 ![The block on the page of a product: scene, shape, size and a button with the price](https://raw.githubusercontent.com/alexadams6ix/medusa-plugin-imagera/main/pictures/form.jpg)
 
 - The price stands on the button before you press it, and the charge stands below the finished photo.
@@ -48,7 +52,7 @@ You do not need to describe the product. The plugin sends its photo along and as
 | Option | Meaning |
 |---|---|
 | `apiKey` | Your key. Needed. |
-| `model` | The model that changes the photo. Without it the plugin uses `seedream-5-5-edit`. Other [models](https://platform.imagera.ai/models) that take a prompt and `image_urls` work too, for example `nano-banana-3-edit` or `gpt-image-2-edit`. |
+| `model` | The model that changes the photo. Without it the plugin uses `seedream-5-5-edit`. Other [models](https://platform.imagera.ai/models) that take a prompt and one picture in `image_urls` work too, for example `nano-banana-3-edit` or `gpt-image-2-edit`. |
 | `backupServers` | With `true`, a second server finishes the photo when the first one fails, and that can cost more than the price on the button. Without it such a run fails and costs nothing. |
 
 ## What happens with the data
